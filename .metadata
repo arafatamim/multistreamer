@@ -4,7 +4,7 @@
 # This file should be version controlled.
 
 version:
-  revision: 135454af32477f815a7525073027a3ff9eff1bfd
+  revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
   channel: stable
 
 project_type: app

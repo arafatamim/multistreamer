@@ -14,11 +14,9 @@ Future<void> launchIntent({required String url, required String title}) {
       Flag.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
       Flag.FLAG_GRANT_PREFIX_URI_PERMISSION,
       Flag.FLAG_GRANT_WRITE_URI_PERMISSION,
-      Flag.FLAG_GRANT_READ_URI_PERMISSION
+      Flag.FLAG_GRANT_READ_URI_PERMISSION,
     ],
-    arguments: {
-      "title": title,
-    },
+    arguments: {"title": title},
     arrayArguments: {
       "headers": ["referer", url],
     },
@@ -70,10 +68,7 @@ String formatSize(num bytes, [decimals = 2]) {
   return "${(bytes / pow(k, i)).toStringAsFixed(dm)} ${sizes[i]}";
 }
 
-PreferredVideoResolution approximateResolution(
-  num? width,
-  num? height,
-) {
+PreferredVideoResolution approximateResolution(num? width, num? height) {
   num smallerSide = 0;
   if (width == null && height != null) {
     smallerSide = height;

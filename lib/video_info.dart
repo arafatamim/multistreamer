@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'video_info.freezed.dart';
 
 @freezed
-class VideoThumbnail with _$VideoThumbnail {
+abstract class VideoThumbnail with _$VideoThumbnail {
   const factory VideoThumbnail({
     required String url,
     num? width,
@@ -13,7 +13,7 @@ class VideoThumbnail with _$VideoThumbnail {
 }
 
 @freezed
-class VideoFormat with _$VideoFormat {
+abstract class VideoFormat with _$VideoFormat {
   const factory VideoFormat({
     required String url,
     String? displayFormat,
@@ -27,7 +27,7 @@ class VideoFormat with _$VideoFormat {
 }
 
 @freezed
-class VideoInfo with _$VideoInfo {
+abstract class VideoInfo with _$VideoInfo {
   const factory VideoInfo({
     required String provider,
     required String title,

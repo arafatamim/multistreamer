@@ -6,10 +6,7 @@ class FetcherMeta {
   final String name;
   final String version;
 
-  const FetcherMeta({
-    required this.name,
-    required this.version,
-  });
+  const FetcherMeta({required this.name, required this.version});
 }
 
 abstract class Fetcher {

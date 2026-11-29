@@ -1,15 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:multistreamer/preferred_video_resolution.dart';
 import 'package:multistreamer/utils.dart';
 
 class SettingsSectionTile extends StatelessWidget {
   final String title;
 
-  const SettingsSectionTile({
-    super.key,
-    required this.title,
-  });
+  const SettingsSectionTile({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +31,7 @@ const List<PreferredVideoResolution> preferredResolutions = [
   PreferredVideoResolution.p1080,
   PreferredVideoResolution.p1440,
   PreferredVideoResolution.p2160,
-  PreferredVideoResolution.maximum
+  PreferredVideoResolution.maximum,
 ];
 
 @HiveType(typeId: 3)
@@ -82,9 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Settings"),
-      ),
+      appBar: AppBar(title: const Text("Settings")),
       body: ValueListenableBuilder(
         valueListenable: Hive.box("settings").listenable(),
         builder: (context, box, widget) {
@@ -128,10 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   value: preferredQuality,
                   items: preferredResolutions
                       .map(
-                        (e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(e.label),
-                        ),
+                        (e) => DropdownMenuItem(value: e, child: Text(e.label)),
                       )
                       .toList(),
                   onChanged: automaticLaunch
@@ -157,10 +149,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       value: AppTheme.light,
                       child: Text("Light"),
                     ),
-                    DropdownMenuItem(
-                      value: AppTheme.dark,
-                      child: Text("Dark"),
-                    ),
+                    DropdownMenuItem(value: AppTheme.dark, child: Text("Dark")),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -195,7 +184,8 @@ class _SettingsPageState extends State<SettingsPage> {
               TextFieldListTile(
                 title: const Text("Extra arguments"),
                 subtitle: extraArgs,
-                emptyText: "Additional command-line arguments"
+                emptyText:
+                    "Additional command-line arguments"
                     " to be passed to yt-dlp."
                     " NOTE: This is for advanced users.",
                 hintText: "e.g. --force-ipv6 --sponsorblock-mark all",
@@ -215,7 +205,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     context: context,
                     applicationName: "MultiStreamer",
                     applicationVersion: "1.1.0",
-                    applicationLegalese: "© 2024 Tamim Arafat",
+                    applicationLegalese: "© 2026 Tamim Arafat",
                     children: [
                       const Text("Watch videos from numerous websites"),
                     ],
@@ -293,9 +283,7 @@ class _TextFieldListTileState extends State<TextFieldListTile> {
               title: widget.title,
               content: TextField(
                 controller: _textEditingController,
-                decoration: InputDecoration(
-                  hintText: widget.hintText,
-                ),
+                decoration: InputDecoration(hintText: widget.hintText),
                 onEditingComplete: () {
                   _submit();
                   Navigator.pop(context);

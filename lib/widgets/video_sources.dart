@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:multistreamer/video_info.dart';
 import 'package:multistreamer/utils.dart';
@@ -14,45 +14,34 @@ List<Widget> _buildSources(BuildContext context, VideoInfo data) {
             item.bytes.map(formatSize),
           ].where((element) => element != null).join(" - "),
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         tileColor: Colors.black12,
         onLongPress: () {
           Clipboard.setData(ClipboardData(text: item.url)).then((value) {
+            if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Copied url to clipboard"),
-              ),
+              const SnackBar(content: Text("Copied url to clipboard")),
             );
           });
         },
         onTap: () async {
-          await launchIntent(
-            url: item.url,
-            title: data.title,
-          );
+          await launchIntent(url: item.url, title: data.title);
         },
       ),
       const SizedBox(height: 8),
-    ]
+    ],
   ];
 }
 
 class SliverVideoSources extends StatelessWidget {
   final VideoInfo data;
 
-  const SliverVideoSources({
-    super.key,
-    required this.data,
-  });
+  const SliverVideoSources({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
     return SliverList(
-      delegate: SliverChildListDelegate(
-        _buildSources(context, data),
-      ),
+      delegate: SliverChildListDelegate(_buildSources(context, data)),
     );
   }
 }
@@ -60,16 +49,10 @@ class SliverVideoSources extends StatelessWidget {
 class VideoSources extends StatelessWidget {
   final VideoInfo data;
 
-  const VideoSources({
-    super.key,
-    required this.data,
-  });
+  const VideoSources({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      shrinkWrap: true,
-      children: _buildSources(context, data),
-    );
+    return ListView(shrinkWrap: true, children: _buildSources(context, data));
   }
 }

@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multistreamer/video_info.dart';
 import 'package:multistreamer/utils.dart';
 
 class MetaInfo extends StatelessWidget {
   final VideoInfo data;
 
-  const MetaInfo({
-    super.key,
-    required this.data,
-  });
+  const MetaInfo({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +17,12 @@ class MetaInfo extends StatelessWidget {
           [
             data.provider,
             data.uploader?.maybeExtend(data.uploaderId.map((str) => " ($str)")),
-            if (data.uploader == null) data.uploaderId
+            if (data.uploader == null) data.uploaderId,
           ].where((element) => element != null).join(" - ").toUpperCase(),
           style: const TextStyle(fontSize: 18),
         ),
         const SizedBox(height: 8),
-        Text(
-          data.title,
-          style: const TextStyle(fontSize: 24),
-        ),
+        Text(data.title, style: const TextStyle(fontSize: 24)),
       ],
     );
   }

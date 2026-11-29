@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:app_links/app_links.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:multistreamer/fetcher/fetcher.dart';
 import 'package:multistreamer/fetcher/youtube_dl.dart';
 import 'package:multistreamer/preferred_video_resolution.dart';
@@ -37,7 +37,7 @@ class LandscapeLayout extends StatelessWidget {
             textEditingController: controller,
             key: key,
           ),
-          Expanded(child: child)
+          Expanded(child: child),
         ],
       ),
     );
@@ -47,10 +47,7 @@ class LandscapeLayout extends StatelessWidget {
 class ErrorPanel extends StatelessWidget {
   final Object error;
 
-  const ErrorPanel({
-    super.key,
-    required this.error,
-  });
+  const ErrorPanel({super.key, required this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +61,7 @@ class ErrorPanel extends StatelessWidget {
               content: SingleChildScrollView(
                 child: SelectableText(
                   "$error",
-                  style: const TextStyle(
-                    fontFamily: "monospace",
-                  ),
+                  style: const TextStyle(fontFamily: "monospace"),
                 ),
               ),
               actions: [
@@ -75,7 +70,7 @@ class ErrorPanel extends StatelessWidget {
                     Navigator.of(context).pop();
                   },
                   child: const Text("Close"),
-                )
+                ),
               ],
             );
           },
@@ -130,6 +125,7 @@ class _HomePageState extends State<HomePage>
     if (Platform.isAndroid) {
       _incomingLinksSub = _appLinks.uriLinkStream.listen(
         (link) {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).clearSnackBars();
 
           _dataStreamController.add(const InProgress());
@@ -139,9 +135,9 @@ class _HomePageState extends State<HomePage>
           _fetchVideoInfo(link);
         },
         onError: (error) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("$error")),
-          );
+          if (!mounted) return;
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text("$error")));
         },
       );
     }
@@ -151,29 +147,21 @@ class _HomePageState extends State<HomePage>
     VideoInfo data,
     PreferredVideoResolution preferredResolution,
   ) {
-    SchedulerBinding.instance.addPostFrameCallback(
-      (_) {
-        String urlToLaunch = data.formats.first.url;
-        if (preferredResolution == PreferredVideoResolution.maximum) {
-          urlToLaunch = data.formats.last.url;
-        } else {
-          for (var format in data.formats) {
-            final normalized = approximateResolution(
-              format.width,
-              format.height,
-            );
-            if (normalized == preferredResolution) {
-              urlToLaunch = format.url;
-              break;
-            }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      String urlToLaunch = data.formats.first.url;
+      if (preferredResolution == PreferredVideoResolution.maximum) {
+        urlToLaunch = data.formats.last.url;
+      } else {
+        for (var format in data.formats) {
+          final normalized = approximateResolution(format.width, format.height);
+          if (normalized == preferredResolution) {
+            urlToLaunch = format.url;
+            break;
           }
         }
-        launchIntent(
-          url: urlToLaunch,
-          title: data.title,
-        );
-      },
-    );
+      }
+      launchIntent(url: urlToLaunch, title: data.title);
+    });
   }
 
   Widget _buildPortraitLayout(
@@ -189,10 +177,7 @@ class _HomePageState extends State<HomePage>
               PopupMenuButton(
                 itemBuilder: (context) {
                   return [
-                    const PopupMenuItem(
-                      value: 0,
-                      child: Text("Settings"),
-                    )
+                    const PopupMenuItem(value: 0, child: Text("Settings")),
                   ];
                 },
                 onSelected: (value) {
@@ -201,15 +186,11 @@ class _HomePageState extends State<HomePage>
                       Navigator.of(context).pushNamed("/settings");
                   }
                 },
-              )
+              ),
             ],
           ),
           SliverPadding(
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 16,
-              bottom: 16,
-            ),
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
             sliver: StreamBuilder<Deferred<VideoInfo>>(
               initialData: const Idle(),
               stream: _broadcastStream,
@@ -258,9 +239,7 @@ class _HomePageState extends State<HomePage>
                             ),
                           ),
                           const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                          SliverToBoxAdapter(
-                            child: ErrorPanel(error: err),
-                          ),
+                          SliverToBoxAdapter(child: ErrorPanel(error: err)),
                         ],
                       );
                     }
@@ -268,9 +247,7 @@ class _HomePageState extends State<HomePage>
                     return const SliverPadding(
                       padding: EdgeInsets.all(16),
                       sliver: SliverToBoxAdapter(
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        child: Center(child: CircularProgressIndicator()),
                       ),
                     );
                   case Idle():
@@ -284,7 +261,7 @@ class _HomePageState extends State<HomePage>
                 }
               },
             ),
-          )
+          ),
         ],
       ),
     );
@@ -359,17 +336,13 @@ class _HomePageState extends State<HomePage>
                 return LandscapeLayout(
                   controller: _textEditingController,
                   onSubmit: _setUrl,
-                  child: Center(
-                    child: ErrorPanel(error: err),
-                  ),
+                  child: Center(child: ErrorPanel(error: err)),
                 );
               }
             case InProgress():
               return LandscapeLayout(
                 onSubmit: _setUrl,
-                child: const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                child: const Center(child: CircularProgressIndicator()),
               );
             case Idle():
               return LandscapeLayout(
@@ -391,33 +364,31 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-        valueListenable: Hive.box("settings").listenable(),
-        builder: (context, box, child) {
-          final preferredVideoResolution = box.get(
-            "preferredQuality",
-            defaultValue: PreferredVideoResolution.p1080,
-          ) as PreferredVideoResolution;
-          final automaticLaunch = box.get(
-            "automaticLaunch",
-            defaultValue: false,
-          );
-          return OrientationBuilder(
-            builder: (context, orientation) {
-              switch (orientation) {
-                case Orientation.portrait:
-                  return _buildPortraitLayout(
-                    automaticLaunch,
-                    preferredVideoResolution,
-                  );
-                case Orientation.landscape:
-                  return _buildLandscapeLayout(
-                    automaticLaunch,
-                    preferredVideoResolution,
-                  );
-              }
-            },
-          );
-        });
+      valueListenable: Hive.box("settings").listenable(),
+      builder: (context, box, child) {
+        final preferredVideoResolution = box.get(
+          "preferredQuality",
+          defaultValue: PreferredVideoResolution.p1080,
+        ) as PreferredVideoResolution;
+        final automaticLaunch = box.get("automaticLaunch", defaultValue: false);
+        return OrientationBuilder(
+          builder: (context, orientation) {
+            switch (orientation) {
+              case Orientation.portrait:
+                return _buildPortraitLayout(
+                  automaticLaunch,
+                  preferredVideoResolution,
+                );
+              case Orientation.landscape:
+                return _buildLandscapeLayout(
+                  automaticLaunch,
+                  preferredVideoResolution,
+                );
+            }
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -452,11 +423,8 @@ class _HomePageState extends State<HomePage>
       _dataStreamController.add(const InProgress());
       _fetchVideoInfo(url);
     } on FormatException {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Not a valid URL!"),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("Not a valid URL!")));
     }
   }
 }

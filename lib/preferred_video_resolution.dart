@@ -1,4 +1,4 @@
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 @HiveType(typeId: 2)
 enum PreferredVideoResolution {
@@ -15,7 +15,7 @@ enum PreferredVideoResolution {
   @HiveField(5)
   p2160,
   @HiveField(6)
-  maximum
+  maximum,
 }
 
 extension PreferredVideoResolutionExtension on PreferredVideoResolution {
