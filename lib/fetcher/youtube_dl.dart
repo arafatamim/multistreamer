@@ -104,13 +104,33 @@ class YouTubeDL extends Fetcher {
     return FetcherMeta(name: "yt-dlp", version: version);
   }
 
-  Future<String?> getVersion() {
+  Future<String?> getVersion() async {
     if (Platform.isLinux) {
-      return Process.run("yt-dlp", ["--version"]).then((res) => res.stdout);
+      final res = await Process.run("yt-dlp", ["--version"]);
+      return (res.stdout as String).trim();
     } else if (Platform.isAndroid) {
       return methodChannel.invokeMethod<String>("getVersion");
     } else {
       throw UnimplementedError("Only Linux & Android supported!");
+    }
+  }
+
+  /// Downloads the latest yt-dlp stable release on Android.
+  ///
+  /// Returns true when a new binary was installed, false when already current.
+  /// Not supported on Linux, where the system package manager owns the binary.
+  Future<bool> updateYtDlp() async {
+    if (!Platform.isAndroid) {
+      throw UnsupportedError("yt-dlp is managed by the system on Linux");
+    }
+    final result = await methodChannel.invokeMethod<String>("updateYtDlp");
+    switch (result) {
+      case "updated":
+        return true;
+      case "up_to_date":
+        return false;
+      default:
+        throw StateError("Unexpected yt-dlp update result: $result");
     }
   }
 }

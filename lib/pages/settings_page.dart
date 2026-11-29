@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:multistreamer/preferred_video_resolution.dart';
 import 'package:multistreamer/utils.dart';
+import 'package:multistreamer/yt_dlp_updater.dart';
 
 class SettingsSectionTile extends StatelessWidget {
   final String title;
@@ -158,6 +161,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
               ),
+              const SettingsSectionTile(title: "yt-dlp"),
+              YtDlpSection(),
               const SettingsSectionTile(title: "yt-dlp options"),
               CheckboxListTile(
                 title: const Text("Legacy server connection"),
@@ -222,6 +227,106 @@ class _SettingsPageState extends State<SettingsPage> {
           );
         },
       ),
+    );
+  }
+}
+
+class YtDlpSection extends StatefulWidget {
+  const YtDlpSection({super.key});
+
+  @override
+  State<YtDlpSection> createState() => _YtDlpSectionState();
+}
+
+class _YtDlpSectionState extends State<YtDlpSection> {
+  @override
+  void initState() {
+    super.initState();
+    ytDlpUpdater.refreshVersion();
+  }
+
+  String _lastCheckedLabel() {
+    final last = ytDlpUpdater.lastCheckedAt;
+    if (last == null) return "Never checked";
+    final diff = DateTime.now().difference(last);
+    if (diff.inDays >= 1) return "${diff.inDays} day(s) ago";
+    if (diff.inHours >= 1) return "${diff.inHours} hour(s) ago";
+    return "Just now";
+  }
+
+  String? _statusLabel(YtDlpUpdateState state) {
+    switch (state.status) {
+      case YtDlpUpdateStatus.checking:
+        return "Checking for updates...";
+      case YtDlpUpdateStatus.updated:
+        return "Updated to ${state.version ?? "a new version"}";
+      case YtDlpUpdateStatus.upToDate:
+        return "Up to date";
+      case YtDlpUpdateStatus.failed:
+        return "Update failed: ${state.error ?? "unknown error"}";
+      case YtDlpUpdateStatus.idle:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<YtDlpUpdateState>(
+      valueListenable: ytDlpUpdater.state,
+      builder: (context, state, child) {
+        final busy = state.status == YtDlpUpdateStatus.checking;
+        final statusLabel = _statusLabel(state);
+
+        return Column(
+          children: [
+            ListTile(
+              title: const Text("yt-dlp version"),
+              subtitle: Text(state.version ?? "Unknown"),
+            ),
+            if (statusLabel != null)
+              ListTile(
+                title: Text(
+                  statusLabel,
+                  style: TextStyle(
+                    color: state.status == YtDlpUpdateStatus.failed
+                        ? Theme.of(context).colorScheme.error
+                        : null,
+                  ),
+                ),
+              ),
+            if (Platform.isAndroid) ...[
+              ListTile(
+                title: const Text("Check for updates"),
+                subtitle: Text("Last checked: ${_lastCheckedLabel()}"),
+                trailing: busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh),
+                onTap: busy ? null : () => ytDlpUpdater.updateNow(),
+              ),
+              SwitchListTile(
+                title: const Text("Update yt-dlp automatically"),
+                subtitle: const Text(
+                  "Checks for a new release weekly in the background.",
+                ),
+                value: ytDlpUpdater.autoUpdateEnabled,
+                onChanged: (value) async {
+                  ytDlpUpdater.setAutoUpdateEnabled(value);
+                  // Rebuild so the switch reflects the stored value.
+                  setState(() {});
+                },
+              ),
+            ] else
+              const ListTile(
+                title: Text("Managed by your system package manager"),
+                enabled: false,
+              ),
+          ],
+        );
+      },
     );
   }
 }

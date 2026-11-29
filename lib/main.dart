@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app_links/app_links.dart';
@@ -8,6 +9,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:multistreamer/pages/home_page.dart';
 import 'package:multistreamer/pages/settings_page.dart';
 import 'package:multistreamer/preferred_video_resolution.dart';
+import 'package:multistreamer/yt_dlp_updater.dart';
 
 // https://www.pbs.org/video/nova-labs-fossils-rocking-earth
 
@@ -17,6 +19,8 @@ void main(List<String> argv) async {
   Hive.registerAdapter(PreferredVideoResolutionAdapter());
   Hive.registerAdapter(AppThemeAdapter());
   await Hive.openBox("settings");
+  // Best-effort and throttled to once a week; must never delay startup.
+  unawaited(ytDlpUpdater.maybeAutoUpdate());
   try {
     final initialLink = Platform.isAndroid
         ? await AppLinks().getInitialLink()
