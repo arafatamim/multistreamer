@@ -1,8 +1,23 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+// Signing values may come from android/key.properties or from environment
+// variables, so CI can inject them without writing secrets to disk.
+fun signingValue(propertyKey: String, envKey: String): String? =
+    (keystoreProperties[propertyKey] as String?)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.arafatamim.multistreamer"
@@ -26,11 +41,46 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath =
+                signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+            val storePasswordValue =
+                signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+            val keyAliasValue = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
+            val keyPasswordValue =
+                signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
+
+            val missing =
+                listOf(
+                        "ANDROID_KEYSTORE_PATH" to storeFilePath,
+                        "ANDROID_KEYSTORE_PASSWORD" to storePasswordValue,
+                        "ANDROID_KEY_ALIAS" to keyAliasValue,
+                        "ANDROID_KEY_PASSWORD" to keyPasswordValue,
+                    )
+                    .filter { it.second == null }
+                    .map { it.first }
+
+            if (missing.isNotEmpty()) {
+                throw GradleException(
+                    "Release signing is not configured, missing: ${missing.joinToString()}\n" +
+                        "Set them in ${keystorePropertiesFile.absolutePath} (storeFile, storePassword,\n" +
+                        "keyAlias, keyPassword) or export the environment variables\n" +
+                        "ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,\n" +
+                        "ANDROID_KEY_PASSWORD.",
+                )
+            }
+
+            storeFile = file(storeFilePath!!)
+            storePassword = storePasswordValue
+            keyAlias = keyAliasValue
+            keyPassword = keyPasswordValue
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
