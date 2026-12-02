@@ -19,6 +19,29 @@ fun signingValue(propertyKey: String, envKey: String): String? =
     (keystoreProperties[propertyKey] as String?)?.takeIf { it.isNotBlank() }
         ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
 
+val storeFilePath = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+val storePasswordValue =
+    signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+val keyAliasValue = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
+val keyPasswordValue = signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
+
+val missingSigningValues =
+    listOf(
+            "ANDROID_KEYSTORE_PATH" to storeFilePath,
+            "ANDROID_KEYSTORE_PASSWORD" to storePasswordValue,
+            "ANDROID_KEY_ALIAS" to keyAliasValue,
+            "ANDROID_KEY_PASSWORD" to keyPasswordValue,
+        )
+        .filter { it.second == null }
+        .map { it.first }
+
+// Only demand release signing when a release task is actually requested, so
+// debug/profile builds (flutter run) work without a keystore on disk.
+val isReleaseBuild =
+    gradle.startParameter.taskNames.any {
+        it.contains("release", ignoreCase = true)
+    }
+
 android {
     namespace = "com.arafatamim.multistreamer"
     compileSdk = flutter.compileSdkVersion
@@ -42,45 +65,29 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            val storeFilePath =
-                signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
-            val storePasswordValue =
-                signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
-            val keyAliasValue = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
-            val keyPasswordValue =
-                signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
-
-            val missing =
-                listOf(
-                        "ANDROID_KEYSTORE_PATH" to storeFilePath,
-                        "ANDROID_KEYSTORE_PASSWORD" to storePasswordValue,
-                        "ANDROID_KEY_ALIAS" to keyAliasValue,
-                        "ANDROID_KEY_PASSWORD" to keyPasswordValue,
-                    )
-                    .filter { it.second == null }
-                    .map { it.first }
-
-            if (missing.isNotEmpty()) {
-                throw GradleException(
-                    "Release signing is not configured, missing: ${missing.joinToString()}\n" +
-                        "Set them in ${keystorePropertiesFile.absolutePath} (storeFile, storePassword,\n" +
-                        "keyAlias, keyPassword) or export the environment variables\n" +
-                        "ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,\n" +
-                        "ANDROID_KEY_PASSWORD.",
-                )
+        if (missingSigningValues.isEmpty()) {
+            create("release") {
+                storeFile = file(storeFilePath!!)
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
             }
-
-            storeFile = file(storeFilePath!!)
-            storePassword = storePasswordValue
-            keyAlias = keyAliasValue
-            keyPassword = keyPasswordValue
+        } else if (isReleaseBuild) {
+            throw GradleException(
+                "Release signing is not configured, missing: ${missingSigningValues.joinToString()}\n" +
+                    "Set them in ${keystorePropertiesFile.absolutePath} (storeFile, storePassword,\n" +
+                    "keyAlias, keyPassword) or export the environment variables\n" +
+                    "ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,\n" +
+                    "ANDROID_KEY_PASSWORD.",
+            )
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (missingSigningValues.isEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
