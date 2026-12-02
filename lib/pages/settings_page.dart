@@ -204,12 +204,12 @@ class _SettingsPageState extends State<SettingsPage> {
               const SettingsSectionTile(title: "About"),
               ListTile(
                 title: const Text("Version"),
-                subtitle: const Text("1.1.0"),
+                subtitle: const Text("1.2.0"),
                 onTap: () {
                   showAboutDialog(
                     context: context,
                     applicationName: "MultiStreamer",
-                    applicationVersion: "1.1.0",
+                    applicationVersion: "1.2.0",
                     applicationLegalese: "© 2026 Tamim Arafat",
                     children: [
                       const Text("Watch videos from numerous websites"),
